@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List Dinamica</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        header {
+            height: 150px;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            background-color: #31a959;
+            min-width: 500px;
+        }
+
+        h1 {
+            color: white;
+            margin: auto auto;
+        }
+
+        section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px;
+            margin-inline: auto;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            min-width: 500px;
+            max-width: 800px;
+        }
+
+        section.urgenti h2 {
+            color: red;
+        }
+
+        section.importanti h2 {
+            color: rgb(213, 172, 24);
+        }
+
+        section.normali h2 {
+            color: green;
+        }
+
+        .errore {
+            color: red;
+        }
+
+        ol {
+            display: flex;
+            margin-top: 0;
+            flex-direction: column;
+            width: 100%;
+            gap: 5px;
+            list-style: none;
+            padding-inline: 0;
+            text-align: center;
+            color: #828282;
+        }
+
+        ol li {
+            width: 100%;
+            padding-inline: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 5px;
+            color: black;
+        }
+
+        select,
+        input,
+        button {
+            padding: 5px 5px;
+        }
+
+        input[type="checkbox"]:checked {
+            accent-color: #d2d2d2;
+            /* Cambia lo sfondo in arancione quando è checkato */
+        }
+
+        button {
+            border: 1px solid black;
+            transition: 0.2s ease-in-out;
+        }
+
+        button:hover{
+            background-color: #828282;
+            color: white;
+        }
+
+        ol li .bottoni {
+            margin-left: auto;
+            display: flex;
+            gap: 5px;
+        }
+
+        section#inserisciTask {
+            max-width: 100%;
+            margin: 0;
+            border-radius: 0;
+            padding: 20px;
+            padding-top: 0;
+        }
+
+        form {
+            text-align: center;
+            display: flex;
+            width: 100%;
+            flex-direction: column;
+        }
+
+        fieldset {
+            border: none;
+            margin: auto;
+            display: flex;
+            padding: 0;
+            flex-direction: column;
+            gap: 5px;
+            width: 80%;
+        }
+
+        fieldset label {
+            text-align: start;
+        }
+
+        fieldset select {
+            text-align: center;
+        }
+
+        section#inserisciTask button {
+            margin-top: 30px;
+            width: 40%;
+            align-self: center;
+        }
+
+        section#inserisciTask button:hover{
+            background-color: #31a959;
+            border-color: #31a959;
+        }
+
+        .fatto {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .nascosto {
+            display: none;
+        }
+    </style>
+    <script type="application/javascript">
+
+        let json = [
+            {
+                Nome: "Task Urgente",
+                Importanza: "urgente",
+                Completato: false
+            },
+            {
+                Nome: "Task Importante",
+                Importanza: "importante",
+                Completato: false
+            },
+            {
+                Nome: "Task Normale",
+                Importanza: "normale",
+                Completato: false
+            }
+        ];
+
+        async function caricaTasks() {
+            // Elimino tutti gli elementi del ol per ricaricare la pagina dal JSON
+            const ol = document.getElementsByTagName("ol");
+            for (let i = 0; i < ol.length; i++) {
+                ol[i].innerHTML = "";
+            }
+            // Se il json non è vuoto, carico i dati dall'ogeto JSON
+            if (json) {
+                json.forEach(task => {
+                    const html = '<input type="checkbox" value=' + task.Completato + ' name="completato" onchange="completaTask(this)" title="Completa Task"><span>' + task.Nome + '</span><div class="bottoni"><button class="modifica" onclick="modificaTask(this)" title="Modifica Task">&#9998;<button class="elimina" onclick="eliminaTask(this)" title="Elimina Task">&#10006</button></div>'
+                    // recupero l'importanza del task
+                    const importanza = task.Importanza;
+                    // Prendo la lista dedicata
+                    const ol = document.getElementById(importanza);
+                    // creo l'elemento li
+                    const li = document.createElement("li");
+                    li.innerHTML = html;
+                    if (task.Completato) {
+                        // Se l'elemento è stato fatto lo meto checked
+                        li.querySelector("input").setAttribute('checked', 'checked');
+                        li.querySelector("span").classList.add("fatto");
+                    };
+                    ol.appendChild(li);
+                });
+            }
+            for (let i = 0; i < ol.length; i++) {
+                if (ol[i].childElementCount == 0) {
+                    ol[i].textContent = "Non ci sono task in questa lista";
+                    console.log(ol[i].querySelector("li"));
+                    console.log(ol[i]);
+                }
+            }
+
+        }
+
+        function validaTask() {
+            let valido = 0;
+            const errori = document.querySelectorAll(".errore")
+            errori.forEach(errore => {
+                errore.classList.remove("errore");
+            });
+
+            const nome = document.getElementById("nome").value;
+            if (nome == "") {
+                document.getElementById("lb_nome").classList.add("errore"); //aggiungo la classe errore alla label dell'input non valido
+                valido++;
+            };
+
+            const importanza = document.getElementById("importanza").value;
+            if (importanza == "") {
+                document.getElementById("lb_importanza").classList.add("errore"); //aggiungo la classe errore alla label dell'input non valido
+                valido++;
+            };
+
+            valido = valido == 0 ? true : false;
+            if (valido) { aggiungiTask(nome, importanza); }
+        }
+
+        function aggiungiTask(nome, importanza) {
+            let task = {
+                Nome: nome,
+                Importanza: importanza,
+                Completato: false
+            }
+            const giaPresente = json.some(element => element.Nome.toLowerCase() === nome.toLowerCase());
+            document.getElementById("nome").value = "";
+            document.getElementById("importanza").value = "";
+            if (giaPresente) {
+                alert("Errore: Questo task è già presente in lista!");
+                document.getElementById("nome").select();
+                return; // <--- Questo interrompe immediatamente l'esecuzione della funzione
+            }
+            json.push(task);
+            console.table(json);
+            caricaTasks();
+        }
+
+        function completaTask(input) {
+            const li = input.parentElement;
+            const nome = li.getElementsByTagName("span")[0].textContent;
+            const importanza = li.parentElement.id;
+            json.forEach(element => {
+                if (element.Nome == nome && element.Importanza == importanza) {
+                    element.Completato = input.checked ? true : false;
+                }
+            });
+            console.table(json);
+            caricaTasks();
+        }
+
+        function modificaTask(button) {
+            // Prendo l'elementi li parente del button
+            const li = button.parentElement.parentElement;
+
+            // Prendo l'elemento span
+            const span = li.getElementsByTagName("span")[0];
+
+            // Prendo l'importanza
+            const importanza = li.parentElement.id;
+
+            // Creo l'input di test
+            const input = document.createElement('input');
+            input.type = 'text';
+
+            // Ci metto come valore il testo dello span
+            input.value = span.textContent;
+            // Lo sostituisco con l'input
+            span.replaceWith(input);
+            // Metto il focus automatico sull'input
+            input.focus();
+            input.select();
+
+            //Tolgo i button di modifica ed elimina e nascondo il chackbox
+            const buttonModifica = li.getElementsByClassName("modifica")[0];
+            const buttonElimina = li.getElementsByClassName("elimina")[0];
+            buttonModifica.classList.add("nascosto");
+            buttonElimina.classList.add("nascosto");
+            li.querySelector('input[type="checkbox"]').classList.add("nascosto");
+
+            //Aggiungo la selezione dell'importanza e il button conferma
+            const select = document.getElementById("importanza").cloneNode(true);
+            select.id = "";
+            select.onfocus = "";
+            select.remove(0);
+            select.value = importanza;
+            li.appendChild(select);
+
+            //Creo il button conferma e elimina modifica
+            const buttonConferma = document.createElement("button");
+            const buttonELiminaModifica = document.createElement("button");
+            buttonConferma.textContent = "✓";
+            buttonELiminaModifica.textContent = "\u2716";
+            buttonConferma.title = "Conferma Modifica"
+            buttonELiminaModifica.title = "Elimina Modifica"
+            li.appendChild(buttonConferma);
+            li.appendChild(buttonELiminaModifica);
+
+            buttonConferma.addEventListener("click", () => {
+                if (input.value !== "") {
+                    aggiornaJson(span.textContent, input.value, select.value);
+                }
+            });
+
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") buttonConferma.click(); // Conferma con Invio
+            });
+
+
+            buttonELiminaModifica.addEventListener("click", () => {
+                span.textContent = input.value; // Aggiorna il testo dello span
+                input.replaceWith(span);        // Rimette lo span al posto dell'input
+
+                // Rimuovi gli elementi temporanei
+                buttonConferma.remove();
+                buttonELiminaModifica.remove();
+                select.remove();
+
+                // Mostra i bottoni d'azione e il checkbox
+                buttonModifica.classList.remove("nascosto");
+                buttonElimina.classList.remove("nascosto");
+                li.querySelector('input[type="checkbox"]').classList.remove("nascosto");
+            })
+
+        }
+
+        function eliminaTask(button) {
+            // Prendo l'elementi li parente del button
+            const li = button.parentElement.parentElement;
+
+            // Prendo l'elemento span
+            const nome = li.getElementsByTagName("span")[0].textContent;
+
+            // Prendo l'importanza
+            const importanza = li.parentElement.id;
+            li.remove();
+            aggiornaJson(nome, null, null, true);
+        }
+
+        function aggiornaJson(nome, nuovoNome = null, nuovaImportanza = null, remove = null) {
+            if (remove) {
+                json = json.filter(task => task.Nome !== nome);
+                caricaTasks();
+                console.table(json);
+            } else {
+                const giaPresente = json.some(element => element.Nome.toLowerCase() === nuovoNome.toLowerCase() && (nuovaImportanza && element.Importanza === nuovaImportanza));
+                if (giaPresente) {
+                    alert("Errore: Questo task è già presente in lista!");
+                    const input = document.querySelector('input[type="text"]');
+                    input.value = nome;
+                    input.select();
+                    return; // <--- Questo interrompe immediatamente l'esecuzione della funzione
+                }
+                else {
+                    json.forEach(element => {
+                        if (element.Nome == nome) {
+                            element.Nome = nuovoNome
+                            element.Importanza = nuovaImportanza ? nuovaImportanza : element.Importanza;
+                        }
+                    });
+
+                    caricaTasks();
+                    console.table(json);
+                }
+            }
+        }
+
+
+
+
+        window.onload = () => {
+            caricaTasks();
+        }
+    </script>
+</head>
+
+<body>
+
+    <header>
+        <h1>TO DO LIST DINAMICA</h1>
+    </header>
+    <section class="urgenti">
+        <h2>Task Urgenti</h2>
+        <ol id="urgente">
+
+        </ol>
+    </section>
+    <section class="importanti">
+        <h2>Task Importanti</h2>
+        <ol id="importante">
+
+        </ol>
+    </section>
+    <section class="normali">
+        <h2>Task Normali</h2>
+        <ol id="normale">
+
+        </ol>
+    </section>
+    <section id="inserisciTask">
+        <form action="">
+            <h2>Inserisci Task</h2>
+            <fieldset>
+                <label for="nome" id="lb_nome">Nome</label>
+                <input type="text" id="nome">
+                <label for="importanza" id="lb_importanza">Importanza</label>
+                <select name="importanza" id="importanza" onfocus="this.options[0].disabled = true;">
+                    <option value="">Seleziona</option>
+                    <option value="urgente">Urgente</option>
+                    <option value="importante">Importante</option>
+                    <option value="normale">Normale</option>
+                </select>
+                <button type="button" onclick="validaTask()">Inserisci</button>
+            </fieldset>
+        </form>
+    </section>
+</body>
+
+</html>
